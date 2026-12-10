@@ -24,12 +24,12 @@ Thank you for your interest in contributing! This document provides guidelines f
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/yourusername/payment-fraud-detection.git
+   git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
    cd payment-fraud-detection
    ```
 3. **Add upstream remote**:
    ```bash
-   git remote add upstream https://github.com/originaluser/payment-fraud-detection.git
+   git remote add upstream https://github.com/JorgeFumagalli/payment-fraud-detection.git
    ```
 
 ## 💻 Development Setup
