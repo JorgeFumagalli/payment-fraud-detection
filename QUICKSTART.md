@@ -6,7 +6,7 @@ Get started with Payment Fraud Detection in 5 minutes!
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yourusername/payment-fraud-detection.git
+git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
 cd payment-fraud-detection
 
 # 2. Create virtual environment
