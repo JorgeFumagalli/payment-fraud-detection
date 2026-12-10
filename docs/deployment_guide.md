@@ -65,7 +65,7 @@ sudo su - fraudapp
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/payment-fraud-detection.git
+git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
 cd payment-fraud-detection
 
 # Create virtual environment
@@ -530,7 +530,7 @@ export TF_NUM_INTEROP_THREADS=2
 ## Support
 
 For issues or questions:
-- GitHub Issues: https://github.com/yourusername/payment-fraud-detection/issues
+- GitHub Issues: https://github.com/JorgeFumagalli/payment-fraud-detection/issues
 - Email: jfumagalli.work@gmail.com
 - Documentation: `/docs` directory
 
