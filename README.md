@@ -127,7 +127,7 @@ payment-fraud-detection/
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/payment-fraud-detection.git
+git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
 cd payment-fraud-detection
 ```
 
@@ -317,11 +317,11 @@ python verify_outputs.py
 
 Detailed documentation is available in the `docs/` directory:
 
-- **[Full Case Study](docs/case_study.pdf)**: 32-page technical analysis
-- **[Model Comparison](docs/model_comparison.md)**: Detailed performance breakdown
+- **[Project Summary](PROJECT_SUMMARY.md)**: Overview of the project and results
+- **[Execution Guide](EXECUTION_GUIDE.md)**: Steps to run the analysis
 - **[Deployment Guide](docs/deployment_guide.md)**: Production implementation
-- **[API Reference](docs/api_reference.md)**: Code documentation
-- **[Feature Catalog](docs/features.md)**: Complete feature descriptions
+- **[Documentation Index](docs/README.md)**: Available technical documentation
+- **[Quick Start](QUICKSTART.md)**: Installation and usage overview
 
 ## 🤝 Contributing
 
@@ -358,7 +358,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Jorge Fumagalli**
 - Email: jorgefumagalli@yahoo.com.br
-- LinkedIn: [linkedin.com/in/jorgefumagalli](https://linkedin.com/in/jorgefumagalli)
+- LinkedIn: [linkedin.com/in/jorge-fumagalli](https://www.linkedin.com/in/jorge-fumagalli/)
 - GitHub: [@jorgefumagalli](https://github.com/jorgefumagalli)
 
 ## 🙏 Acknowledgments
