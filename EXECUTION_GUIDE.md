@@ -26,7 +26,7 @@ tar -xzf payment-fraud-detection-final.tar.gz
 cd payment-fraud-detection
 
 # Ou se clonou do GitHub
-git clone https://github.com/seu-usuario/payment-fraud-detection.git
+git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
 cd payment-fraud-detection
 ```
 
