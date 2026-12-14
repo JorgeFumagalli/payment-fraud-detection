@@ -1,375 +1,84 @@
-> [!IMPORTANT]
-> **Methodology review in progress (December 2026).** The 25-feature pipeline and business/production figures below describe a **legacy implementation** with documented leakage and validation limitations. **Do not interpret those metrics as validated prospective performance.** [See the evidence-based review and newer supervised/anomaly experiments](docs/PUBLICATION_REVIEW_2026-12.md). This is a draft documentation change awaiting scientific review and source-code migration.
-
-# 🛡️ Payment Fraud Detection System
-
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-
-> **A comprehensive machine learning framework for real-time payment fraud detection with explainable AI capabilities.**
-
-### Business Context
-
-In the payment processing industry, acquirers bear the full financial risk of chargebacks. This system addresses:
-- **Financial Risk**: Minimize losses from fraudulent transactions
-- **Customer Experience**: Reduce false positives that block legitimate customers
-- **Regulatory Compliance**: Provide explainable predictions for audit requirements
-- **Scalability**: Handle high transaction volumes with sub-100ms response times
-
-## ✨ Key Features
-
-### 🤖 Advanced Machine Learning
-- **Multiple Model Architectures**: Logistic Regression, Random Forest, XGBoost, MLP Neural Network, LSTM
-- **Ensemble Methods**: Hybrid model switching based on risk profiles
-- **Hyperparameter Optimization**: Bayesian optimization for maximum performance
-- **Cold Start Handling**: Specialized pipeline for new users/merchants without historical data
-
-### 📊 Explainable AI (XAI)
-- **SHAP Values**: Feature-level explanations for every prediction
-- **Waterfall Plots**: Visual breakdown of decision logic
-- **Feature Importance**: Global and local interpretability
-- **Decision Trees**: Human-readable rule extraction
-
-### 🎯 Business-Centric Design
-- **Cost-Sensitive Learning**: Adaptive model selection based on business cost ratios
-- **Real-Time Scoring**: <100ms inference time
-- **Threshold Calibration**: Dynamic adjustment per merchant category
-- **ROI Tracking**: Built-in financial impact measurement
-
-### 🔍 Behavioral Analytics
-- **User Profiling**: Transaction velocity, device diversity, merchant patterns
-- **Temporal Features**: Time-of-day risk scoring, weekend/holiday detection
-- **Cross-Entity Risk**: User-merchant-device relationship analysis
-- **Anomaly Detection**: Deviation from established behavioral baselines
-
-## 📈 Performance Metrics
-
-### Model Comparison (Test Set: 642 transactions, 12.22% fraud rate)
-
-| Model | AUC | Recall | Precision | F1-Score | Best Use Case |
-|-------|-----|--------|-----------|----------|---------------|
-| **MLP (Neural Network)** | **0.9149** | 62.2% | 86.8% | 0.724 | Overall predictive power |
-| **Logistic Regression** | 0.9065 | 70.3% | 88.1% | 0.782 | Balanced performance + explainability |
-| **XGBoost** | 0.8837 | **73.0%** | 80.6% | 0.766 | High-risk scenarios (r≥5) |
-| **Random Forest** | 0.8615 | 66.2% | **94.2%** | 0.778 | Customer experience priority (low FPR) |
-
-### Business Impact (Projected Annual Savings)
-- **Fraud Loss Reduction**: 72.5% (R$ 4.95M annually)
-- **ROI**: 1,723% in Year 1
-- **Break-even Time**: 18 days
-- **False Positive Rate**: <1% with hybrid approach
-
-## 📁 Project Structure
-
-```
-payment-fraud-detection/
-│
-├── 📂 src/                          # Source code
-│   ├── __init__.py                  # Package initialization
-│   ├── main.py                      # Main execution script
-│   ├── data_loader.py              # Data ingestion and preprocessing
-│   ├── feature_engineering.py      # Feature creation (25 features)
-│   ├── models.py                   # Model training and evaluation
-│   ├── cold_start.py               # Cold start segmentation pipeline
-│   └── utils.py                    # Helper functions and logging
-│
-├── 📂 tests/                        # Unit tests
-│   ├── __init__.py
-│   └── test_features.py            # Feature engineering tests
-│
-├── 📂 notebooks/                    # Analysis scripts
-│   └── fraud_detection_original.py # Original implementation
-│
-├── 📂 data/                         # Data directory (not tracked)
-│   ├── raw/                        # Raw transaction data
-│   └── processed/                  # Processed datasets
-│
-├── 📂 outputs/                      # Generated outputs (not tracked)
-│   ├── eda/                        # Exploratory data analysis plots
-│   ├── confusion_matrices/         # Model performance matrices
-│   ├── curves/                     # ROC, PR, cost sensitivity curves
-│   ├── shap/                       # SHAP explanations
-│   ├── tables/                     # Exported CSV reports
-│   └── models/                     # Trained model files (.pkl)
-│
-├── 📂 docs/                         # Documentation
-│   ├── README.md                   # Documentation index
-│   ├── deployment_guide.md         # Production deployment guide
-│   └── case_study.pdf             # Full technical case study (add yours)
-│
-├── 📂 .github/                      # GitHub configurations
-│   └── workflows/
-│       └── ci.yml                  # CI/CD pipeline
-│
-├── 📄 README.md                     # Project overview (this file)
-├── 📄 QUICKSTART.md                 # 5-minute setup guide
-├── 📄 CONTRIBUTING.md               # Contribution guidelines
-├── 📄 CHANGELOG.md                  # Version history
-├── 📄 GITHUB_GUIDE.md               # GitHub publishing guide
-├── 📄 PROJECT_SUMMARY.md            # Detailed project summary
-│
-├── 📄 requirements.txt              # Python dependencies
-├── 📄 requirements-dev.txt          # Development dependencies
-├── 📄 setup.py                      # Package installation
-├── 📄 config.json                   # Configuration file
-├── 📄 .gitignore                    # Git ignore rules
-└── 📄 LICENSE                       # MIT License
-```
-
-**Note**: Directories marked with 📂 contain subdirectories. Files in `data/` and `outputs/` are not tracked by git (see `.gitignore`).
-
-## 🚀 Installation
-
-### Prerequisites
-- Python 3.8 or higher
-- pip package manager
-- (Optional) CUDA-enabled GPU for deep learning models
-
-### Setup
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/JorgeFumagalli/payment-fraud-detection.git
-cd payment-fraud-detection
-```
-
-2. **Create virtual environment** (recommended)
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. **Install dependencies**
-```bash
-pip install -r requirements.txt
-```
-
-4. **Verify installation**
-```bash
-python -c "import src; print('✅ Installation successful!')"
-```
-
-## 🏁 Quick Start
-
-> **📖 Para um guia detalhado passo a passo, veja [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md)**
-
-### 1. Prepare Your Data
-
-Place your transaction data in the `data/raw/` directory. Expected format:
-
-```
-Required columns:
-- transaction_id (str)
-- transaction_date (datetime)
-- transaction_amount (float)
-- user_id (str/int)
-- merchant_id (str/int)
-- device_id (str/int, optional)
-- has_cbk (int, 0 or 1) - chargeback indicator
-```
-
-### 2. Run the Complete Pipeline
-
-```bash
-# Full training and evaluation
-python src/main.py --data data/raw/df.xlsx --output outputs/
-
-# With cold start analysis
-python src/cold_start.py --data data/raw/df.xlsx
-```
-
-### 3. View Results
-
-```bash
-# Check model performance
-cat outputs/tables/model_comparison.csv
-
-# View feature importance
-open outputs/shap/shap_bar_top10.png
-
-# Analyze cost sensitivity
-open outputs/curves/cost_sensitivity.png
-```
-
-### 4. Generate Predictions
-
-```python
-from src.models import FraudDetectionPipeline
-
-# Load trained pipeline
-pipeline = FraudDetectionPipeline.load('outputs/models/best_model.pkl')
-
-# Score new transactions
-predictions = pipeline.predict(new_transactions_df)
-fraud_probabilities = pipeline.predict_proba(new_transactions_df)
-
-# Get explanations
-explanations = pipeline.explain(new_transactions_df)
-```
-
-## 🧠 Model Architecture
-
-### Feature Engineering (25 Features)
-
-**Historical Risk Indicators (9 features)**
-- User/merchant/device chargeback rates
-- Transaction counts (volume proxies)
-- Average transaction amounts
-
-**Temporal Flags (5 features)**
-- `is_night` (22:00-07:00)
-- `is_business_hour` (08:00-18:00)
-- `is_weekend`, `is_early_morning`
-- Raw `hour`, `day_of_week`
-
-**Behavioral Velocity (4 features)**
-- Time since last transaction
-- Transactions in last 24 hours
-- Device/merchant diversity
-
-**Cross-Risk Features (3 features)**
-- `amt_x_cbk_user`: Transaction amount × user risk
-- `amt_x_cbk_merchant`: Transaction amount × merchant risk
-- `amt_x_cbk_device`: Transaction amount × device risk
-
-**Value Indicators (2 features)**
-- `is_high_value` (>95th percentile)
-- `transaction_amount` (continuous)
-
-### Model Selection Strategy
-
-The system implements **adaptive model switching** based on real-time risk assessment:
-
-```python
-if user_cbk_rate < 0.01 and is_business_hour:
-    model = RandomForest  # Low risk → maximize customer experience
-elif transaction_amount > 2850 or is_night:
-    model = XGBoost       # High risk → maximize fraud capture
-else:
-    model = LogisticRegression  # Balanced approach
-```
-
-### Cold Start Pipeline
-
-For new users/merchants without historical data:
-
-1. **Detection**: Identify cold-start transactions (low historical activity)
-2. **Feature Set**: Use only non-historical features (temporal, behavioral)
-3. **Model**: Apply specialized Random Forest trained on cold features
-4. **Threshold**: Stricter threshold (0.35 vs. 0.50) for safety
+# Fraud & Chargeback Detection — Time-Aware ML and Anomaly Detection
 
-## 💼 Business Impact
+**Portfolio case study | Python · scikit-learn · PyTorch · fraud analytics · temporal validation · anomaly detection**
 
-### Financial Projections (Based on Test Set)
+This is a retrospective experiment on payment transactions with a binary `has_cbk` (*chargeback*) target. **Chargeback is the available label; it must not automatically be interpreted as confirmed criminal fraud.** This repository documents an evolution from an older baseline with methodological weaknesses to separate, time-aware supervised and anomaly-detection experiments.
 
-**Current State (No ML Model)**
-- Total fraud losses: R$ 113,072 (74 frauds × R$ 1,578 avg)
-- Chargeback fees: R$ 5,550
-- **Total annual cost**: R$ 113,072
+> **Research status (14 Dec 2026):** The seven models' test metrics have been independently recomputed from per-transaction scores on the **same 758 transactions**. The full 29-feature supervised pipeline was rerun with the original data: Logistic Regression and Random Forest scores reproduced, MLP differed slightly, and XGBoost was environment-sensitive. No results establish production deployment, realized financial savings or ROI. This branch is a **review candidate**, not the released default pipeline. See [audit and reproducibility notes](docs/PUBLICATION_REVIEW_2026-12.md).
 
-**With XGBoost Deployment (r=10.5 scenario)**
-- Frauds caught: 54/74 (73% detection rate)
-- Remaining losses: R$ 29,060
-- False positive costs: R$ 1,950
-- **Total cost**: R$ 31,010
-- **Annual savings**: R$ 4,923,720 (72.6% reduction)
+## Research question
 
-### Implementation Roadmap
+Can behavioral transaction history and anomaly detection help rank and identify transactions that later receive a chargeback label, while respecting information available at scoring time?
 
-**Phase 1: Quick Wins (Months 1-2)**
-- Deploy Random Forest baseline
-- Establish monitoring dashboard
-- Expected: 66% fraud detection, <1% FPR
+## Dataset and evaluation
 
-**Phase 2: Optimization (Months 3-4)**
-- Calibrate thresholds per merchant category
-- Deploy XGBoost for high-risk profiles
-- Add device fingerprinting + IP geolocation
-- Expected: 80% fraud detection, <1.5% FPR
+- **3,199** historical transaction records (November–December 2019), as reported in execution records.
+- Chronological segmentation: **1,908 train / 533 validation / 758 test**; the final test period runs from **2019-11-29** to **2019-12-01** in the audited anomaly results.
+- The audited anomaly test contains **138 chargebacks and 620 non-chargebacks** (18.21% positive class).
+- **Average Precision (AP)** is the ranking metric for model selection on validation; **F2** determines each classification threshold on validation; the test is reserved for final descriptive evaluation.
+- The supervised and anomaly experiments use **29 versus 18 engineered features**, respectively. Their test sets were **matched one-to-one by all 758 transaction IDs** with no date or label disagreements. This permits a descriptive same-sample comparison, **not an algorithm-only causal comparison** of methods trained on different feature sets.
 
-**Phase 3: Advanced System (Months 5-6)**
-- Implement hybrid model switching
-- Deploy MLP for established users
-- Automated retraining pipeline
-- Expected: 92% fraud detection, <1% FPR
+## Track A — Supervised classification (29 features)
 
-## 📊 Expected Outputs
+The subsequent time-aware run evaluated Logistic Regression, Random Forest, XGBoost and a PyTorch MLP. The following historical test scores were **independently recomputed from transaction-level predictions**; a complete supervised training rerun also confirmed the selected Logistic Regression result:
 
-After running the pipeline, you should have:
+| Model | Validation AP | Test AP | Test ROC-AUC | Test Precision | Test Recall | Test F2 |
+|---|---:|---:|---:|---:|---:|---:|
+| **Logistic Regression — selected on validation** | **0.6683** | **0.7520** | **0.8935** | 0.5022 | 0.8261 | 0.7317 |
+| MLP (PyTorch) | 0.6597 | 0.7211 | 0.8882 | 0.5385 | 0.8116 | 0.7368 |
+| XGBoost | 0.6297 | 0.6868 | 0.8802 | 0.4013 | 0.8841 | 0.7126 |
+| Random Forest | 0.6258 | 0.6951 | 0.8907 | 0.4502 | 0.8841 | 0.7412 |
 
-**📈 Visualizations (14 files):**
-- 3 EDA plots (distribution, fraud by hour, fraud by day)
-- 4 confusion matrices (one per model)
-- 3 performance curves (ROC, PR, cost sensitivity)
-- 2 SHAP plots (bar, beeswarm)
-- 2 additional analysis plots
+The model was chosen by **validation AP**, not by maximizing a metric on the test. The final Logistic Regression threshold reported from validation was **0.5291**. Its test confusion matrix was TN 507 / FP 113 / FN 24 / TP 114.
 
-**📁 Data Files:**
-- `outputs/tables/model_comparison.csv` - Performance metrics
-- `outputs/models/fraud_detection_pipeline.pkl` - Trained model
-- `data/processed/train_features.csv` - Engineered training features
-- `data/processed/test_features.csv` - Engineered test features
+**Verification status:** the recovered source lives in [`experiments/supervised/`](experiments/supervised/). The 29-feature pipeline was rerun on the original dataset with exactly 1,908 train, 533 validation and 758 test rows. The selected Logistic Regression reproduced test AP **0.7520**, ROC-AUC **0.8935** and F2 **0.7317**. Random Forest scores also reproduced. MLP rerun AP was **0.7209** (historical **0.7211**) with identical binary decisions. The XGBoost hyperparameter search selected a different configuration, with rerun AP **0.6748** (historical **0.6868**) and **51** changed binary decisions. These are historical benchmarks, not performance guarantees.
 
-**✅ Verify outputs:**
-```bash
-python verify_outputs.py
-```
+## Track B — Anomaly detection (18 features)
 
-## 📚 Documentation
+The recovered scripts `Unsup03.py` and `Unsup04.py` use historical recurrence counts, chronological train/validation/test splits, and a scaler fitted on training data. Methods:
 
-Detailed documentation is available in the `docs/` directory:
+- **Isolation Forest:** trained without chargeback labels.
+- **Unsupervised Autoencoder (U-AE):** trained on all training instances without label filtering.
+- **One-Class Autoencoder (OC-AE):** trained only on **training records labeled as normal** (`has_cbk=0`). This makes the approach *label-informed one-class learning*, not a fully unsupervised procedure.
 
-- **[Project Summary](PROJECT_SUMMARY.md)**: Overview of the project and results
-- **[Execution Guide](EXECUTION_GUIDE.md)**: Steps to run the analysis
-- **[Deployment Guide](docs/deployment_guide.md)**: Production implementation
-- **[Documentation Index](docs/README.md)**: Available technical documentation
-- **[Quick Start](QUICKSTART.md)**: Installation and usage overview
+| Model | Validation AP | Test AP | Test ROC-AUC | Test Precision | Test Recall | Test F2 |
+|---|---:|---:|---:|---:|---:|---:|
+| **One-Class AE — selected on validation** | **0.6294** | 0.6649 | 0.8667 | 0.5745 | 0.7826 | 0.7297 |
+| Isolation Forest | 0.6244 | **0.6674** | **0.8814** | 0.5759 | **0.7971** | **0.7402** |
+| Unsupervised AE | 0.6130 | 0.6188 | 0.8740 | 0.5200 | 0.7536 | 0.6915 |
 
-## 🤝 Contributing
+The **One-Class AE** is the prespecified selection by **validation AP**. Although Isolation Forest has slightly higher *observed test* AP (difference **0.00251**), test performance must not retroactively change the selected model. A paired exploratory bootstrap of the AP difference (IF minus OC-AE) produced a 95% percentile interval of **[-0.0445, +0.0517]**; this does not establish robust superiority.
 
-Contributions are welcome! Please follow these guidelines:
+![Validation and test AP for anomaly models](figures/average_precision_anomaly.png)
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+The selected One-Class AE has **TP 108, FP 80, FN 30, TN 540** on the 758 test cases.
 
-### Development Setup
+![Selected One-Class AE test confusion matrix](figures/confusion_one_class_ae.png)
 
-```bash
-# Install development dependencies
-pip install -r requirements-dev.txt
+**Verification status:** AP, PR-AUC, ROC-AUC, confusion matrices, F1 and F2 were recomputed directly from the supplied 758 per-transaction test scores and matched the aggregate results. The anomaly track's **full training has not yet been independently rerun**. Its supplied historical individual test scores and aggregate metrics have been independently reconciled.
 
-# Run tests
-pytest tests/
+## What changed after the legacy version
 
-# Format code
-black src/
-flake8 src/
+The older public `src/` scripts use random stratified splitting, compute entity-level target statistics from the training observations themselves and contain a backward-window count that can incorporate future events. Those outputs **must not be used as validated performance benchmarks**. The later 29-feature script builds timestamp-strict causal histories without using chargeback labels in the feature matrix. It was rerun with the original data and passed synthetic tests for timestamp ties, future-row invariance, and target-label invariance. Remaining concerns include outcome availability time, internal MLP early-stopping scaling, a short historical window, and portability across library versions.
 
-# Type checking
-mypy src/
-```
+## Reproducibility and responsible publication
 
-## 📄 License
+- See [`docs/METHODOLOGY_AND_LIMITATIONS.md`](docs/METHODOLOGY_AND_LIMITATIONS.md) for verified claims, open questions and the audit trail.
+- The revised [`04_anomaly_detection.py`](experiments/anomaly/04_anomaly_detection.py) stages the historical anomaly model benchmark with **validation-based model selection**. Its companion original 18-feature preprocessing script is **not yet staged here**; the anomaly experiment is therefore not presented as independently runnable from this repository branch. The change does not modify historical scores.
+- The documented metric tables are historical, recalculated research results. **No** raw transaction dataset, transaction-level scores, card numbers or original identifiers are committed in this draft.
+- The new [`tests/test_research_integrity.py`](tests/test_research_integrity.py) checks causal history behavior and blocks a regression to test-based model selection, without loading private data. See also [`docs/ENVIRONMENT_AND_RUNBOOK.md`](docs/ENVIRONMENT_AND_RUNBOOK.md) for a research reproducibility walkthrough.
+- To rerun the **supervised** track locally, keep your authorized `df1.csv` (semicolon-separated) outside version control and execute scripts **01 → 02 → 03** from the repository root. The anomaly experiment additionally needs the archived 18-feature `Unsup03.py` to produce `processed_data/`; this is a documented release gap.
+- Historic anomaly scores are **not calibrated fraud probabilities**. Precision, recall and alert volumes will depend on the deployment base rate and decision policy.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Business interpretation — without fabricated ROI
 
-## 📞 Contact
+The experiments show trade-offs between missed chargebacks and false alerts. A normalized diagnostic cost sensitivity can be explored with `Cost = FP × cost_FP + FN × cost_FN`, but **annual savings, a 72.5% reduction in losses, a R$ 4.95M benefit, a 1,723% ROI and latency below 100 ms are not validated by the available evidence** and should not be advertised as achieved results.
 
-**Jorge Fumagalli**
-- Email: jorgefumagalli@yahoo.com.br
-- LinkedIn: [linkedin.com/in/jorge-fumagalli](https://www.linkedin.com/in/jorge-fumagalli/)
-- GitHub: [@jorgefumagalli](https://github.com/jorgefumagalli)
+## Repository state
 
-## 🙏 Acknowledgments
+- [`experiments/supervised/`](experiments/supervised/) contains the recovered 29-feature research scripts; [`experiments/anomaly/`](experiments/anomaly/) contains the validation-selection-corrected 18-feature anomaly modeling script.
+- The existing [`src/`](src/) directory is **legacy code with documented leakage risks**. It is retained only for history while replacement and automated integration checks are finalized; **do not use it as the validated implementation**.
+- Experimental raw data, full prediction tables, saved models and original transaction identifiers are not published. **Redistribution of the underlying payment case data requires independent permission**.
+- This draft is **not yet merged**. See the [full audit](docs/PUBLICATION_REVIEW_2026-12.md) and [environment notes](docs/ENVIRONMENT_AND_RUNBOOK.md).
 
-- **Payment Processing** for the case study opportunity
-- **SHAP Library** for explainable AI capabilities
-- **scikit-learn** and **XGBoost** communities
-
----
-
-**Built with ❤️ for secure and transparent payment processing**
+**Contact:** [GitHub](https://github.com/JorgeFumagalli) · [LinkedIn](https://www.linkedin.com/in/jorge-fumagalli/)
