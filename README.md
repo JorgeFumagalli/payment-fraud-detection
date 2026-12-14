@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Methodology review in progress (December 2026).** The 25-feature pipeline and business/production figures below describe a **legacy implementation** with documented leakage and validation limitations. **Do not interpret those metrics as validated prospective performance.** [See the evidence-based review and newer supervised/anomaly experiments](docs/PUBLICATION_REVIEW_2026-12.md). This is a draft documentation change awaiting scientific review and source-code migration.
+
 # 🛡️ Payment Fraud Detection System
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
