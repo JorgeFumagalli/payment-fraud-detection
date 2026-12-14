@@ -62,3 +62,16 @@ The tests cover strict prior timestamp history, simultaneous transactions, 1-hou
 6. Decide whether labels are observable at scoring time; a chargeback occurs after a transaction in many real workflows.
 
 **The draft is for technical review. Do not merge while the blockers remain open.**
+
+## Historical 18-feature equivalence gate (private local check)
+
+The reconstructed candidate can be compared to an authorized copy of **original Unsup03.py output** without posting transaction records to GitHub:
+
+```bash
+python experiments/anomaly/03_feature_engineering.py --input /secure/df1.csv --output /secure/processed_18_candidate
+python experiments/anomaly/compare_preprocessing.py --historical /secure/processed_18_original --candidate /secure/processed_18_candidate
+```
+
+The comparator requires `X_train/validation/test.csv`, `y_train/validation/test.csv`, `meta_train/validation/test.csv` and `feature_columns.json` in **both** directories, checks exact row/column schema and order, compares feature values within explicit numerical tolerances, labels and metadata, and exits nonzero on differences. It reports only aggregate counts/deltas, no IDs or transactions. A successful comparison establishes equality only for the supplied files, not authentic provenance, retrained models, or permission to publish the underlying data. Original Unsup03.py might differ from the candidate; **do not silently substitute new scores for historical scores**.
+
+Legacy `src/` is separately flagged in [src/README.md](../src/README.md). The legacy CI is labeled historical and may have nonblocking checks; the separately named research-integrity workflow is the scientific gate.
