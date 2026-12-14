@@ -1,3 +1,7 @@
+> **RESEARCH AUDIT WARNING (2026-12-14):** This document describes the *legacy 25-feature repository pipeline* and may contain historical instructions or claims that have **not** been validated. The legacy code has known temporal/target leakage problems. It is **not production-ready**, must not be used as the approved research implementation, and has **no verified deployment, sub-100 ms latency, financial savings or ROI**. For the reviewed 29-feature supervised and 18-feature anomaly experiments, see [the research audit](docs/PUBLICATION_REVIEW_2026-12.md) and [reproduction notes](docs/ENVIRONMENT_AND_RUNBOOK.md). The anomaly preprocessing and full rerun remain pending.
+
+---
+
 📦 payment-fraud-detection/
 │
 ├── 📋 Documentação Principal
