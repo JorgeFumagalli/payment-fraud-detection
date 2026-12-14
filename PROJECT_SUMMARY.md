@@ -1,325 +1,54 @@
-# 📦 Payment Fraud Detection - Projeto Completo
+# Payment Fraud Detection — Research Portfolio Summary
 
-## ✅ Resumo do Que Foi Criado
+> **Status (14 December 2026): historical research case study under technical review. Not production-ready.** The `main` branch still contains an older pipeline that is not an approved implementation. The audited work is staged in pull request #2. The target `has_cbk` is a recorded chargeback, **not verified criminal fraud**.
 
-Este projeto foi transformado em uma estrutura profissional, pronta para publicação no GitHub e uso em produção.
+## What this project actually demonstrates
 
-### 🎯 Objetivo
+A comparison of two distinct time-aware tracks on a historical payment dataset:
 
-Criar um sistema completo de detecção de fraudes com:
-- ✅ Código modular e reutilizável
-- ✅ Documentação profissional
-- ✅ Testes automatizados
-- ✅ CI/CD configurado
-- ✅ Pronto para produção
+| Track | Feature set | Models | Verification |
+|---|---:|---|---|
+| Supervised chargeback classification | 29 attributes | Logistic Regression, Random Forest, XGBoost, PyTorch MLP | All 758 historical test IDs and scores reconciled; full training rerun. Logistic Regression and RF reproduced; MLP differed slightly; XGBoost did not reproduce exactly. |
+| Anomaly / one-class detection | 18 attributes | Isolation Forest, unsupervised Autoencoder, label-informed One-Class Autoencoder | Historical test metrics reconciled for the same 758 test transactions. Complete training **not** independently rerun. Original 18-feature preprocessing script **not yet present** in this branch. |
 
----
+There were 3,199 historical transactions with chronological splits of **1,908 training / 533 validation / 758 test**. Both tracks' test transactions were matched by ID, date and label, but they use different engineered features; their scores are **not an isolated comparison of algorithms**.
 
-## 📁 Estrutura do Projeto
+## Audited performance: average precision on held-out test
 
-```
-payment-fraud-detection/
-│
-├── 📄 README.md                    # Documentação principal (12KB)
-├── 📄 QUICKSTART.md                # Guia de início rápido
-├── 📄 CONTRIBUTING.md              # Guia para contribuidores
-├── 📄 CHANGELOG.md                 # Histórico de versões
-├── 📄 GITHUB_GUIDE.md              # Como publicar no GitHub
-├── 📄 PROJECT_SUMMARY.md           # Resumo do projeto (este arquivo)
-├── 📄 LICENSE                      # Licença MIT
-├── 📄 .gitignore                   # Arquivos a ignorar
-├── 📄 requirements.txt             # Dependências Python
-├── 📄 requirements-dev.txt         # Dependências desenvolvimento
-├── 📄 setup.py                     # Instalação do pacote
-├── 📄 config.json                  # Configurações do projeto
-│
-├── 📂 src/                         # Código fonte (7 módulos)
-│   ├── __init__.py                 # Inicialização do pacote
-│   ├── main.py                     # Script principal (9KB)
-│   ├── utils.py                    # Funções auxiliares (8KB)
-│   ├── data_loader.py              # Carregamento de dados (12KB)
-│   ├── feature_engineering.py      # Engenharia de features (14KB)
-│   ├── models.py                   # Modelos ML (16KB)
-│   └── cold_start.py               # Pipeline cold-start (8KB)
-│
-├── 📂 tests/                       # Testes unitários
-│   ├── __init__.py
-│   └── test_features.py            # Testes de features (10KB)
-│
-├── 📂 docs/                        # Documentação
-│   ├── README.md                   # Índice da documentação
-│   ├── deployment_guide.md         # Guia de deploy (15KB)
-│   └── case_study.pdf              # Case study técnico (adicione o seu)
-│
-├── 📂 notebooks/                   # Scripts de análise
-│   └── fraud_detection_original.py # Script original do projeto
-│
-├── 📂 data/                        # Dados (não versionados)
-│   ├── raw/                        # Dados brutos (.gitkeep)
-│   └── processed/                  # Dados processados (.gitkeep)
-│
-├── 📂 outputs/                     # Resultados (não versionados)
-│   ├── eda/                        # Análise exploratória (.gitkeep)
-│   ├── confusion_matrices/         # Matrizes de confusão (.gitkeep)
-│   ├── curves/                     # Curvas ROC/PR (.gitkeep)
-│   ├── shap/                       # Explicabilidade (.gitkeep)
-│   ├── tables/                     # Tabelas de resultados (.gitkeep)
-│   └── models/                     # Modelos treinados (.gitkeep)
-│
-└── 📂 .github/                     # Configurações GitHub
-    └── workflows/
-        └── ci.yml                  # CI/CD pipeline
-```
+| Model | Test AP | Notes |
+|---|---:|---|
+| Logistic Regression | **0.7520** | Selected using validation AP; reproduced |
+| MLP | 0.7211 historical | Rerun 0.7209 |
+| Random Forest | 0.6951 | Reproduced |
+| XGBoost | 0.6868 historical | Rerun 0.6748; unresolved version/search difference |
+| Isolation Forest | 0.6674 | Test score descriptive, **not** the validation winner |
+| One-Class AE | 0.6649 | Anomaly-track model selected by validation AP |
+| Unsupervised AE | 0.6188 | Historical test-score reconciliation only |
 
-**Nota**: Pastas marcadas com (.gitkeep) estão vazias mas mantidas no repositório.
+**The anomaly One-Class AE is label-informed:** it was trained on records labeled `has_cbk=0`. Thresholds and model choice use validation labels; test results must not be used to choose the winner.
 
----
+## Scientific cautions
 
-## 🚀 Principais Funcionalidades
+- The older `src/` implementation used random splits and features with target leakage / future-event contamination. **It must not be treated as the audited pipeline.**
+- A chargeback is only observed after the fact; actual feature and target availability at the operational decision instant have not been independently established.
+- The 2019 dataset is short and its prevalence shifts between splits. There is no evidence of prospective generalization, real-time performance or deployment.
+- Annual savings, **R$ 4.95 million**, **72.5%** loss reduction, **1,723% ROI**, latency below **100 ms**, and claims of a production API are **unverified legacy assertions**. None should be presented as realized or experimentally established project outcomes.
+- Raw payment transactions, identifiers, per-transaction scores and private model artifacts should not be published without disclosure authorization.
 
-### 1. Pipeline Completo de ML
+## Which code to read
 
-```python
-# Uso simples:
-python src/main.py --data data/raw/df.xlsx --output outputs/
-```
+- [Audited supervised experiments](experiments/supervised/) — original scripts and 29-feature preprocessing.
+- [Anomaly model script](experiments/anomaly/04_anomaly_detection.py) — corrected validation-based winner selection; depends on a missing original 18-feature preprocessing source.
+- [Research methodology and evidence](docs/PUBLICATION_REVIEW_2026-12.md).
+- [Reproduction instructions and known limits](docs/ENVIRONMENT_AND_RUNBOOK.md).
+- [Causal research-integrity tests](tests/test_research_integrity.py).
 
-**O que faz:**
-1. ✅ Carrega dados (Excel/CSV/Parquet)
-2. ✅ Valida qualidade dos dados
-3. ✅ Cria 25 features comportamentais
-4. ✅ Treina 4 modelos diferentes
-5. ✅ Avalia performance
-6. ✅ Gera visualizações
-7. ✅ Salva modelos treinados
+## Publication gates still open
 
-### 2. Modularização Profissional
+1. Recover and audit the exact 18-feature anomaly preprocessing, then rerun the complete anomaly track.
+2. Preserve and distinguish historical XGBoost metrics from the new run, and pin a training environment.
+3. Quarantine/replace the 25-feature legacy `src/` code and its entry points without implying it is fixed.
+4. Review the remaining guides and profile text for legacy ROI, deployment and latency claims.
+5. Verify input-data/code redistribution permission, and confirm GitHub Actions status.
 
-Cada módulo tem responsabilidade única:
-
-- **`data_loader.py`**: Carregamento e validação
-- **`feature_engineering.py`**: Criação de features
-- **`models.py`**: Treinamento e avaliação
-- **`utils.py`**: Funções auxiliares
-
-### 3. Feature Engineering Avançado
-
-**25 features criadas automaticamente:**
-- 9 indicadores de risco histórico
-- 5 features temporais
-- 4 features comportamentais
-- 3 features de risco cruzado
-- 2 indicadores de valor
-- 2 features de diversidade
-
-### 4. Múltiplos Modelos ML
-
-- **Logistic Regression**: Baseline explainável
-- **Random Forest**: Alta precisão (94.2%)
-- **XGBoost**: Alto recall (73.0%)
-- **MLP**: Melhor AUC (0.9149)
-
-### 5. Explainabilidade (SHAP)
-
-Entenda por que cada predição foi feita:
-```python
-explanations = pipeline.explain(transactions)
-```
-
-### 6. Cold Start Handling
-
-Pipeline específico para novos usuários/merchants sem histórico.
-
-### 7. Análise de Custo-Benefício
-
-Seleção de modelo baseada em cost ratio real do negócio.
-
----
-
-## 📊 Performance Esperada
-
-Com base no case study original:
-
-| Modelo | AUC | Recall | Precision | Uso Recomendado |
-|--------|-----|--------|-----------|-----------------|
-| MLP | **0.9149** | 62.2% | 86.8% | Melhor poder preditivo |
-| LogReg | 0.9065 | 70.3% | 88.1% | Balanceado + explicável |
-| XGBoost | 0.8837 | **73.0%** | 80.6% | Alto risco (captura máxima) |
-| Random Forest | 0.8615 | 66.2% | **94.2%** | Baixo falso positivo |
-
-**ROI Projetado**: R$ 4.95M/ano (72.5% redução de perdas)
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-- **Python 3.8+**
-- **Machine Learning**: scikit-learn, XGBoost
-- **Deep Learning**: TensorFlow/Keras
-- **Explainability**: SHAP
-- **Otimização**: scikit-optimize
-- **Visualização**: matplotlib, seaborn
-- **Processamento**: pandas, numpy
-- **Testing**: pytest
-- **CI/CD**: GitHub Actions
-
----
-
-## 📚 Documentação Incluída
-
-### 1. README Principal (11KB)
-- Overview completo
-- Instalação e uso
-- Exemplos de código
-- Business impact
-- Roadmap de implementação
-
-### 2. QUICKSTART (5KB)
-- Setup em 5 minutos
-- Casos de uso comuns
-- Troubleshooting básico
-
-### 3. CONTRIBUTING (6KB)
-- Guia para contribuidores
-- Code style
-- Testing guidelines
-- PR process
-
-### 4. Deployment Guide (15KB)
-- Setup de servidor
-- Opções de deploy (batch/API/Docker)
-- Monitoramento
-- Manutenção
-
-### 5. GITHUB_GUIDE (7KB)
-- Passo a passo para publicação
-- Configuração de credenciais
-- Best practices
-- Troubleshooting
-
----
-
-## ✅ Pronto Para
-
-### Desenvolvimento
-- ✅ Estrutura modular
-- ✅ Testes unitários
-- ✅ Type hints
-- ✅ Docstrings completos
-- ✅ Logging configurado
-
-### Produção
-- ✅ API pronta (FastAPI)
-- ✅ Docker support
-- ✅ Monitoring hooks
-- ✅ Error handling
-- ✅ Performance <100ms
-
-### GitHub
-- ✅ .gitignore configurado
-- ✅ CI/CD pipeline
-- ✅ Licença MIT
-- ✅ Contributing guide
-- ✅ Issue templates
-
-### Portfolio
-- ✅ README profissional
-- ✅ Case study técnico
-- ✅ Código bem documentado
-- ✅ Resultados mensuráveis
-
----
-
-## 🎯 Próximos Passos
-
-### 1. Publicar no GitHub
-```bash
-cd payment-fraud-detection
-git init
-git add .
-git commit -m "Initial commit: v1.0"
-git remote add origin https://github.com/YOUR_USERNAME/payment-fraud-detection.git
-git push -u origin main
-```
-
-### 2. Testar o Sistema
-```bash
-# Instalar dependências
-pip install -r requirements.txt
-
-# Rodar testes
-pytest tests/ -v
-
-# Executar pipeline completo
-python src/main.py --data data/raw/df.xlsx
-```
-
-### 3. Adicionar Seus Dados
-- Coloque `df.xlsx` em `data/raw/`
-- Execute o pipeline
-- Analise resultados em `outputs/`
-
-### 4. Customizar
-- Edite `config.json` para seus parâmetros
-- Ajuste thresholds em `src/models.py`
-- Adicione features em `src/feature_engineering.py`
-
----
-
-## 📞 Suporte
-
-**Documentação**: Veja todos os arquivos `.md` no projeto
-**Issues**: Abra no GitHub após publicação
-**Email**: jfumagalli.work@gmail.com
-
----
-
-## 🏆 Conquistas
-
-✅ **Projeto Enterprise-Grade**
-- Código profissional e modular
-- Documentação completa
-- Testes automatizados
-- CI/CD configurado
-
-✅ **Pronto para Portfolio**
-- README impressionante
-- Case study técnico
-- Métricas de negócio
-- ROI demonstrado
-
-✅ **Production-Ready**
-- API funcional
-- Deploy guide completo
-- Monitoring configurado
-- Error handling robusto
-
----
-
-## 🎉 Resultado Final
-
-**Antes**: 2 scripts Python isolados
-**Depois**: Sistema completo enterprise-grade com:
-- 📦 15+ arquivos de código
-- 📚 5 documentos técnicos
-- ✅ Suite de testes
-- 🚀 CI/CD pipeline
-- 🎯 Pronto para produção
-
-**Total**: ~80KB de código e documentação de alta qualidade
-
----
-
-## 💡 Diferenciais
-
-Este projeto se destaca por:
-
-1. **Explicabilidade**: SHAP values para cada predição
-2. **Cold Start**: Pipeline específico para novos usuários
-3. **Cost-Sensitive**: Seleção de modelo baseada em ROI real
-4. **Production-Ready**: <100ms latency, API funcional
-5. **Well-Documented**: Cada função tem docstring completo
-
----
-
-**🎊 Parabéns! Você tem um projeto de ML de nível profissional, pronto para impressionar recrutadores e gerar valor real! 🎊**
+This file replaces an outdated promotional summary. It is not an approval to merge or deploy.
