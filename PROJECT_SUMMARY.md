@@ -1,6 +1,6 @@
 # Payment Fraud Detection — Research Portfolio Summary
 
-> **Status (14 December 2026): historical research case study under technical review. Not production-ready.** The `main` branch still contains an older pipeline that is not an approved implementation. The audited work is staged in pull request #2. The target `has_cbk` is a recorded chargeback, **not verified criminal fraud**.
+> **Status (16 December 2026): aggregate retrospective research portfolio release. Not production-ready.** The target `has_cbk` is a recorded chargeback, **not verified criminal fraud**. The older `src/` pipeline is retained solely as unvalidated legacy code. The dataset originated from a private case study; the organization is not named.
 
 ## What this project actually demonstrates
 
@@ -9,7 +9,7 @@ A comparison of two distinct time-aware tracks on a historical payment dataset:
 | Track | Feature set | Models | Verification |
 |---|---:|---|---|
 | Supervised chargeback classification | 29 attributes | Logistic Regression, Random Forest, XGBoost, PyTorch MLP | All 758 historical test IDs and scores reconciled; full training rerun. Logistic Regression and RF reproduced; MLP differed slightly; XGBoost did not reproduce exactly. |
-| Anomaly / one-class detection | 18 attributes | Isolation Forest, unsupervised Autoencoder, label-informed One-Class Autoencoder | Historical test metrics reconciled for the same 758 test transactions. Complete training **not** independently rerun. Original 18-feature preprocessing script **not yet present** in this branch. |
+| Anomaly / one-class detection | 18 attributes | Isolation Forest, unsupervised Autoencoder, label-informed One-Class Autoencoder | Historical test metrics reconciled. All three anomaly models independently rerun locally with the new reconstructed 18-feature pipeline; exact equivalence to historical Unsup03 remains unverified. |
 
 There were 3,199 historical transactions with chronological splits of **1,908 training / 533 validation / 758 test**. Both tracks' test transactions were matched by ID, date and label, but they use different engineered features; their scores are **not an isolated comparison of algorithms**.
 
@@ -38,17 +38,17 @@ There were 3,199 historical transactions with chronological splits of **1,908 tr
 ## Which code to read
 
 - [Audited supervised experiments](experiments/supervised/) — original scripts and 29-feature preprocessing.
-- [Anomaly model script](experiments/anomaly/04_anomaly_detection.py) — corrected validation-based winner selection; depends on a missing original 18-feature preprocessing source.
+- [Anomaly model script](experiments/anomaly/04_anomaly_detection.py) — corrected validation-based winner selection; consumes output from the reconstructed 18-feature preprocessing script.
 - [Research methodology and evidence](docs/PUBLICATION_REVIEW_2026-12.md).
 - [Reproduction instructions and known limits](docs/ENVIRONMENT_AND_RUNBOOK.md).
 - [Causal research-integrity tests](tests/test_research_integrity.py).
 
-## Publication gates still open
+## Remaining research limitations
 
-1. Run and audit the independent 18-feature reconstruction, verify train/validation/test identity against the 29-feature track and rerun anomaly models; compare with original Unsup03 matrices only if they become available.
-2. Preserve and distinguish historical XGBoost metrics from the new run, and pin a training environment.
-3. Quarantine/replace the 25-feature legacy `src/` code and its entry points without implying it is fixed.
-4. Review the remaining guides and profile text for legacy ROI, deployment and latency claims.
-5. Verify input-data/code redistribution permission, and confirm GitHub Actions status.
+- The 18-feature anomaly rerun is independently reconstructed; **historical Unsup03 numerical equivalence is not established**.
+- XGBoost differs between historical and new environments; full cross-platform locking is future work.
+- Source transaction data and transaction-level predictions are private and **not distributed**.
+- The 25-feature legacy `src/` implementation is not the approved research entry point.
+- The code and aggregate metrics do not demonstrate production fraud detection, realized savings or ROI.
 
-This file replaces an outdated promotional summary. It is not an approval to merge or deploy.
+See the [release methodology and aggregate comparison](README.md) and [release gates](docs/RELEASE_GATES_2026-12.md).
