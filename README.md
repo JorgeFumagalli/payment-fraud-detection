@@ -49,11 +49,11 @@ The recovered scripts `Unsup03.py` and `Unsup04.py` use historical recurrence co
 
 The **One-Class AE** is the prespecified selection by **validation AP**. Although Isolation Forest has slightly higher *observed test* AP (difference **0.00251**), test performance must not retroactively change the selected model. A paired exploratory bootstrap of the AP difference (IF minus OC-AE) produced a 95% percentile interval of **[-0.0445, +0.0517]**; this does not establish robust superiority.
 
-![Validation and test AP for anomaly models](figures/average_precision_anomaly.png)
+*Historical anomaly AP figure is not distributed in this review branch; the audited aggregate metrics are shown in the table above.*
 
 The selected One-Class AE has **TP 108, FP 80, FN 30, TN 540** on the 758 test cases.
 
-![Selected One-Class AE test confusion matrix](figures/confusion_one_class_ae.png)
+*Historical confusion-matrix image is not distributed in this review branch; the four audited confusion-matrix cells are stated above.*
 
 **Verification status:** AP, PR-AUC, ROC-AUC, confusion matrices, F1 and F2 were recomputed directly from the supplied 758 per-transaction test scores and matched the aggregate results. The anomaly track's **full training has not yet been independently rerun**. Its supplied historical individual test scores and aggregate metrics have been independently reconciled.
 
