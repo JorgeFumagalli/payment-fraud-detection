@@ -1,5 +1,8 @@
 """
-Setup configuration for Payment Fraud Detection System
+LEGACY packaging for historical 25-feature research code.
+
+This setup.py targets src/ and is NOT an installer/entry point for the
+reviewed 18/29-feature experiments. Do not claim production readiness.
 """
 
 from setuptools import setup, find_packages
@@ -21,13 +24,13 @@ if requirements_file.exists():
 
 setup(
     name="payment-fraud-detection",
-    version="1.0.0",
+    version="1.0.0",  # Historical package version; not an audited research release
     author="Jorge Fumagalli",
     author_email="jfumagalli.work@gmail.com",
-    description="A comprehensive ML framework for real-time payment fraud detection",
+    description="Historical payment chargeback research pipeline (legacy, not validated for production)",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/payment-fraud-detection",
+    url="https://github.com/JorgeFumagalli/payment-fraud-detection",
     packages=find_packages(exclude=["tests", "docs", "notebooks"]),
     classifiers=[
         "Development Status :: 4 - Beta",

@@ -78,3 +78,16 @@ htmlcov/
 
 # OS
 Thumbs.db
+
+# Private research input and model artifacts (never commit without explicit rights)
+df1.csv
+df1*.csv
+test_predictions*.csv
+processed_data/
+artifacts/processed/
+models/
+*.pt
+*.pth
+*.onnx
+*.sqlite
+*.db

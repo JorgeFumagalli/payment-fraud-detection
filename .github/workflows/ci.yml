@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: Legacy CI (historical compatibility; not scientific validation)
 
 on:
   push:
@@ -12,18 +12,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11']
+        python-version: ['3.11', '3.12']
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
     
     - name: Cache pip packages
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
@@ -62,7 +62,7 @@ jobs:
     - name: Code quality summary
       run: |
         echo "✅ CI/CD Pipeline completed"
-        echo "Note: This is a demonstration project. Some checks are non-blocking."
+        echo "Note: This workflow is legacy compatibility only: lint, test and security checks may be non-blocking. Research-integrity checks in research-integrity.yml are the blocking scientific tests."
 
   security:
     runs-on: ubuntu-latest
@@ -86,7 +86,7 @@ jobs:
     - name: Security summary
       run: |
         echo "✅ Security check completed"
-        echo "For production use, configure proper security scanning."
+        echo "This non-blocking legacy security check is NOT production certification."
 
 
 
