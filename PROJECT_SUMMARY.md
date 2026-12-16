@@ -45,7 +45,7 @@ There were 3,199 historical transactions with chronological splits of **1,908 tr
 
 ## Publication gates still open
 
-1. Recover and audit the exact 18-feature anomaly preprocessing, then rerun the complete anomaly track.
+1. Run and audit the independent 18-feature reconstruction, verify train/validation/test identity against the 29-feature track and rerun anomaly models; compare with original Unsup03 matrices only if they become available.
 2. Preserve and distinguish historical XGBoost metrics from the new run, and pin a training environment.
 3. Quarantine/replace the 25-feature legacy `src/` code and its entry points without implying it is fixed.
 4. Review the remaining guides and profile text for legacy ROI, deployment and latency claims.
