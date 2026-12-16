@@ -54,8 +54,7 @@ def test_readme_internal_links_exist():
 
 
 def test_case_organization_name_is_not_in_public_files():
-    # Deliberately assemble the retired name so this safeguard does not
-    # itself add that name to any published source text.
+    # A regex prevents a literal company name from being reintroduced.
     forbidden_pattern = r"cloud[\\s_-]*walk"
     for item in _tracked():
         if item.suffix.lower() not in {".md", ".txt", ".py", ".json", ".yml", ".yaml", ".toml", ".ini"}:
