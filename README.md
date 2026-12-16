@@ -1,84 +1,88 @@
-# Fraud & Chargeback Detection — Time-Aware ML and Anomaly Detection
+# Chargeback Risk Ranking — Time-Aware Machine Learning and Anomaly Detection
 
-**Portfolio case study | Python · scikit-learn · PyTorch · fraud analytics · temporal validation · anomaly detection**
+**Research portfolio | Python · scikit-learn · XGBoost · PyTorch · temporal evaluation · anomaly detection**
 
-This is a retrospective experiment on payment transactions with a binary `has_cbk` (*chargeback*) target. **Chargeback is the available label; it must not automatically be interpreted as confirmed criminal fraud.** This repository documents an evolution from an older baseline with methodological weaknesses to separate, time-aware supervised and anomaly-detection experiments.
-
-> **Research status (16 Dec 2026):** The seven models' test metrics have been independently recomputed from per-transaction scores on the **same 758 transactions**. The full 29-feature supervised pipeline was rerun with the original data: Logistic Regression and Random Forest scores reproduced, MLP differed slightly, and XGBoost was environment-sensitive. No results establish production deployment, realized financial savings or ROI. This branch is a **review candidate**, not the released default pipeline. See [audit and reproducibility notes](docs/PUBLICATION_REVIEW_2026-12.md), [publication gates](docs/RELEASE_GATES_2026-12.md) and [research training version manifest](requirements-research-train.txt).
+This project studies **recorded payment chargebacks** (`has_cbk`) using transaction-history predictors. A chargeback label is **not proof of criminal fraud**. The dataset originated from a **private case study**; the organization is intentionally not identified. The repository distributes research code, methodology and aggregate metrics only, **not** the transaction database or row-level predictions.
 
 ## Research question
 
-Can behavioral transaction history and anomaly detection help rank and identify transactions that later receive a chargeback label, while respecting information available at scoring time?
+How well can past transaction behavior rank transactions that subsequently receive a chargeback label, with strict chronological validation and explicit controls against target and temporal leakage?
 
-## Dataset and evaluation
+## Data and methodology
 
-- **3,199** historical transaction records (November–December 2019), as reported in execution records.
-- Chronological segmentation: **1,908 train / 533 validation / 758 test**; the final test period runs from **2019-11-29** to **2019-12-01** in the audited anomaly results.
-- The audited anomaly test contains **138 chargebacks and 620 non-chargebacks** (18.21% positive class).
-- **Average Precision (AP)** is the ranking metric for model selection on validation; **F2** determines each classification threshold on validation; the test is reserved for final descriptive evaluation.
-- The supervised and anomaly experiments use **29 versus 18 engineered features**, respectively. Their test sets were **matched one-to-one by all 758 transaction IDs** with no date or label disagreements. This permits a descriptive same-sample comparison, **not an algorithm-only causal comparison** of methods trained on different feature sets.
+- **3,199 historical transactions** during November–December 2019; **391 chargebacks**.
+- Strict temporal split: **train 1,908 (166 chargebacks)**, **validation 533 (87)**, **test 758 (138)**.
+- **29 supervised features** versus **18 anomaly/one-class features**; the two tracks use the same transaction IDs, dates, labels and split order. A private local comparison confirmed 18 matching shared numeric predictors.
+- Strictly prior behavioral history for user, card, device and merchant; no future or same-timestamp transactions included in historical counts.
+- **Average Precision (AP) on validation** determines the selected model **within each track**; F2 on validation chooses the model's decision threshold. Test metrics are reported after those choices.
+- **Isolation Forest** and the standard **Unsupervised Autoencoder** are fitted without labels. The **One-Class Autoencoder** fits only on training records labeled `has_cbk=0`, and is therefore *label-informed one-class learning*, not fully unsupervised.
 
-## Track A — Supervised classification (29 features)
+## Independent local rerun — 16 December 2026
 
-The subsequent time-aware run evaluated Logistic Regression, Random Forest, XGBoost and a PyTorch MLP. The following historical test scores were **independently recomputed from transaction-level predictions**; a complete supervised training rerun also confirmed the selected Logistic Regression result:
+The following are aggregate scores from the private local rerun. The anomaly pipeline uses an **independent reconstruction** of the historical 18-feature preparation and is **not proven numerically equivalent to the original historical `Unsup03.py`**. The results are distinguished from the older benchmark below.
 
-| Model | Validation AP | Test AP | Test ROC-AUC | Test Precision | Test Recall | Test F2 |
-|---|---:|---:|---:|---:|---:|---:|
-| **Logistic Regression — selected on validation** | **0.6683** | **0.7520** | **0.8935** | 0.5022 | 0.8261 | 0.7317 |
-| MLP (PyTorch) | 0.6597 | 0.7211 | 0.8882 | 0.5385 | 0.8116 | 0.7368 |
-| XGBoost | 0.6297 | 0.6868 | 0.8802 | 0.4013 | 0.8841 | 0.7126 |
-| Random Forest | 0.6258 | 0.6951 | 0.8907 | 0.4502 | 0.8841 | 0.7412 |
+| Track | Model | Validation AP | Test AP | Test ROC-AUC | Test F2 |
+|---|---|---:|---:|---:|---:|
+| Supervised · 29 features | **Logistic Regression — selected** | **0.6683** | **0.7520** | **0.8935** | 0.7317 |
+| Supervised · 29 features | MLP | 0.6597 | 0.7209 | 0.8882 | 0.7368 |
+| Supervised · 29 features | Random Forest | 0.6258 | 0.6951 | 0.8907 | 0.7412 |
+| Supervised · 29 features | XGBoost | 0.6175 | 0.6748 | 0.8757 | 0.7176 |
+| Anomaly · 18 features | **One-Class AE — selected** | **0.6520** | **0.6805** | **0.8865** | **0.7415** |
+| Anomaly · 18 features | Isolation Forest | 0.6063 | 0.6694 | 0.8830 | 0.7410 |
+| Anomaly · 18 features | Unsupervised AE | 0.6210 | 0.6233 | 0.8640 | 0.7045 |
 
-The model was chosen by **validation AP**, not by maximizing a metric on the test. The final Logistic Regression threshold reported from validation was **0.5291**. Its test confusion matrix was TN 507 / FP 113 / FN 24 / TP 114.
+**Selection matters:** the highest test AP is not an acceptable reason to change a choice originally made on validation. Test set comparisons between 18 and 29 features are descriptive **same-population** comparisons, not controlled experiments that isolate the algorithms.
 
-**Verification status:** the recovered source lives in [`experiments/supervised/`](experiments/supervised/). The 29-feature pipeline was rerun on the original dataset with exactly 1,908 train, 533 validation and 758 test rows. The selected Logistic Regression reproduced test AP **0.7520**, ROC-AUC **0.8935** and F2 **0.7317**. Random Forest scores also reproduced. MLP rerun AP was **0.7209** (historical **0.7211**) with identical binary decisions. The XGBoost hyperparameter search selected a different configuration, with rerun AP **0.6748** (historical **0.6868**) and **51** changed binary decisions. These are historical benchmarks, not performance guarantees.
+## Historical benchmark versus independent rerun
 
-## Track B — Anomaly detection (18 features)
+| Model | Historical test AP | Rerun test AP |
+|---|---:|---:|
+| Logistic Regression | 0.7520 | 0.7520 |
+| Random Forest | 0.6951 | 0.6951 |
+| MLP | 0.7211 | 0.7209 |
+| XGBoost | 0.6868 | 0.6748 |
+| One-Class AE | 0.6649 | 0.6805 |
+| Isolation Forest | 0.6674 | 0.6694 |
+| Unsupervised AE | 0.6188 | 0.6233 |
 
-The recovered scripts `Unsup03.py` and `Unsup04.py` use historical recurrence counts, chronological train/validation/test splits, and a scaler fitted on training data. Methods:
+Logistic Regression and Random Forest reproduced the earlier AP results; the MLP difference was small. XGBoost selected different hyperparameters in the newer environment and yielded a lower test AP; its root cause is **not established**. Differences in the anomaly track reflect an independently reconstructed feature pipeline and a new training run; no exact equivalence to the original preprocessing or weights is claimed.
 
-- **Isolation Forest:** trained without chargeback labels.
-- **Unsupervised Autoencoder (U-AE):** trained on all training instances without label filtering.
-- **One-Class Autoencoder (OC-AE):** trained only on **training records labeled as normal** (`has_cbk=0`). This makes the approach *label-informed one-class learning*, not a fully unsupervised procedure.
+The table of previously audited historical evaluation metrics remains available in [results/audited_model_comparison.csv](results/audited_model_comparison.csv). It is **historical evidence**, not a replacement for the rerun.
 
-| Model | Validation AP | Test AP | Test ROC-AUC | Test Precision | Test Recall | Test F2 |
-|---|---:|---:|---:|---:|---:|---:|
-| **One-Class AE — selected on validation** | **0.6294** | 0.6649 | 0.8667 | 0.5745 | 0.7826 | 0.7297 |
-| Isolation Forest | 0.6244 | **0.6674** | **0.8814** | 0.5759 | **0.7971** | **0.7402** |
-| Unsupervised AE | 0.6130 | 0.6188 | 0.8740 | 0.5200 | 0.7536 | 0.6915 |
+## Research implementation
 
-The **One-Class AE** is the prespecified selection by **validation AP**. Although Isolation Forest has slightly higher *observed test* AP (difference **0.00251**), test performance must not retroactively change the selected model. A paired exploratory bootstrap of the AP difference (IF minus OC-AE) produced a 95% percentile interval of **[-0.0445, +0.0517]**; this does not establish robust superiority.
+| Location | Purpose |
+|---|---|
+| [experiments/supervised/](experiments/supervised/) | 29-feature EDA, preprocessing and supervised modeling |
+| [experiments/anomaly/03_feature_engineering.py](experiments/anomaly/03_feature_engineering.py) | Self-contained reconstructed causal 18-feature preprocessing |
+| [experiments/anomaly/04_anomaly_detection.py](experiments/anomaly/04_anomaly_detection.py) | Isolation Forest, U-AE and One-Class AE with validation-based model selection |
+| [experiments/anomaly/audit_cross_track_alignment.py](experiments/anomaly/audit_cross_track_alignment.py) | Private-only verification of population and split identity |
+| [tests/](tests/) | Synthetic leakage, temporal-integrity, safety and public-link checks |
+| [docs/METHODOLOGY_AND_LIMITATIONS.md](docs/METHODOLOGY_AND_LIMITATIONS.md) | Research design and limitations |
+| [docs/ENVIRONMENT_AND_RUNBOOK.md](docs/ENVIRONMENT_AND_RUNBOOK.md) | Local execution and reproducibility instructions |
+| [docs/RELEASE_GATES_2026-12.md](docs/RELEASE_GATES_2026-12.md) | Evidence gates and remaining limitations |
 
-*Historical anomaly AP figure is not distributed in this review branch; the audited aggregate metrics are shown in the table above.*
+The research software versions observed in the local CPU run are recorded in [requirements-research-train.txt](requirements-research-train.txt). That file is an **exact direct-dependency version manifest**, not a cross-platform hash-locked environment.
 
-The selected One-Class AE has **TP 108, FP 80, FN 30, TN 540** on the 758 test cases.
+**Privacy:** run using a locally authorized `df1.csv` and keep the raw source, card identifiers, row-level predictions, fitted models and processed matrices outside public version control. This repository does not provide the private source database.
 
-*Historical confusion-matrix image is not distributed in this review branch; the four audited confusion-matrix cells are stated above.*
+## What is and is not reproducible
 
-**Verification status:** AP, PR-AUC, ROC-AUC, confusion matrices, F1 and F2 were recomputed directly from the supplied 758 per-transaction test scores and matched the aggregate results. The historical anomaly track's supplied individual test scores and aggregate metrics were independently reconciled. **A separate private seven-model local rerun was completed on 16 December 2026 using the reconstructed 18-feature preprocessing**, with new aggregate metrics held outside the repository pending provenance/usage review. This does not establish equivalence to the original historical Unsup03.py or bitwise reproduction by executing the current GitHub branch's entry points.
+The historical supervised experiments were rerun and two models' aggregate AP scores matched exactly; the local study also reran the three anomaly methods on independently reconstructed 18-feature inputs, with two equal-seed runs producing identical aggregate results. GitHub Actions tests protect the stated *synthetic* integrity and public-file safety properties. **A completely clean, hash-locked, cross-platform checkout-to-training run has not been demonstrated.** The original historical 18-feature source and matrices were not recovered, so bitwise equivalence is unverified.
 
-## What changed after the legacy version
+The older [src/](src/) pipeline (25 features) is retained for audit/history only. It contains documented **target/temporal leakage risks** and is **not** the approved implementation; the legacy CLI, training instructions and historical packaging are not a production-ready system.
 
-The older public `src/` scripts use random stratified splitting, compute entity-level target statistics from the training observations themselves and contain a backward-window count that can incorporate future events. Those outputs **must not be used as validated performance benchmarks**. The later 29-feature script builds timestamp-strict causal histories without using chargeback labels in the feature matrix. It was rerun with the original data and passed synthetic tests for timestamp ties, future-row invariance, and target-label invariance. Remaining concerns include outcome availability time, internal MLP early-stopping scaling, a short historical window, and portability across library versions.
+## Limitations and responsible interpretation
 
-## Reproducibility and responsible publication
+- The evaluation covers a short historical period with rising chargeback prevalence: **8.70% / 16.32% / 18.21%** in train / validation / test. Results should not be projected to new periods, merchants or jurisdictions.
+- The timing at which outcome labels became available in actual operations has not been established; retrospective target labels must not be used as predictors at scoring time.
+- AP/precision/recall depend on prevalence, review policy and threshold; neither track establishes calibrated live risk probabilities.
+- The 18- and 29-feature tracks cannot be interpreted as an algorithm-only causal comparison.
+- **No production deployment, verified latency, realized annual savings, avoided fraud amount, loss reduction or ROI is demonstrated.** Earlier legacy promotional claims are withdrawn.
+- The code is MIT-licensed, but that license does not grant permission to redistribute third-party transaction data, individual predictions or models trained on private records.
 
-- See [`docs/METHODOLOGY_AND_LIMITATIONS.md`](docs/METHODOLOGY_AND_LIMITATIONS.md) for verified claims, open questions and the audit trail.
-- The revised [`04_anomaly_detection.py`](experiments/anomaly/04_anomaly_detection.py) stages the historical anomaly model benchmark with **validation-based model selection**. A candidate reconstruction of the original 18-feature preprocessing is now staged at [`03_feature_engineering.py`](experiments/anomaly/03_feature_engineering.py). It independently implements strictly prior temporal counts, and its shared predictors are checked against the 29-feature function using synthetic tests. **This is not the recovered original Unsup03.py**, and it has not yet been compared with the original feature matrices. It was used in an independent private local rerun, but the historical 18-feature metrics remain a separate benchmark. The change does not modify historical scores.
-- The documented metric tables are historical, recalculated research results. **No** raw transaction dataset, transaction-level scores, card numbers or original identifiers are committed in this draft.
-- The new [`tests/test_research_integrity.py`](tests/test_research_integrity.py) checks causal history behavior and blocks a regression to test-based model selection, without loading private data. See also [`docs/ENVIRONMENT_AND_RUNBOOK.md`](docs/ENVIRONMENT_AND_RUNBOOK.md) for a research reproducibility walkthrough.
-- To rerun the **supervised** track locally, keep your authorized `df1.csv` (semicolon-separated) outside version control and execute scripts **01 → 02 → 03** from the repository root. For the anomaly experiment, the staged independent 18-feature reconstruction can produce `processed_data/`, but historical equivalence and full-training reproduction remain unverified. Once both private preprocessing outputs exist, run `python experiments/anomaly/audit_cross_track_alignment.py` for train/validation/test identity, date and label reconciliation.
-- Historic anomaly scores are **not calibrated fraud probabilities**. Precision, recall and alert volumes will depend on the deployment base rate and decision policy.
+## Project status and contact
 
-## Business interpretation — without fabricated ROI
+**Research portfolio release:** code, auditable methodology and aggregate retrospective results. Not a payment authorization service and not an operational fraud-prevention tool.
 
-The experiments show trade-offs between missed chargebacks and false alerts. A normalized diagnostic cost sensitivity can be explored with `Cost = FP × cost_FP + FN × cost_FN`, but **annual savings, a 72.5% reduction in losses, a R$ 4.95M benefit, a 1,723% ROI and latency below 100 ms are not validated by the available evidence** and should not be advertised as achieved results.
-
-## Repository state
-
-- [`experiments/supervised/`](experiments/supervised/) contains the recovered 29-feature research scripts; [`experiments/anomaly/`](experiments/anomaly/) contains the validation-selection-corrected 18-feature anomaly modeling script.
-- The existing [`src/`](src/) directory is **legacy code with documented leakage risks**. It is retained only for history while replacement and automated integration checks are finalized; **do not use it as the validated implementation**.
-- Experimental raw data, full prediction tables, saved models and original transaction identifiers are not published. **Redistribution of the underlying payment case data requires independent permission**.
-- This draft is **not yet merged**. See the [full audit](docs/PUBLICATION_REVIEW_2026-12.md) and [environment notes](docs/ENVIRONMENT_AND_RUNBOOK.md).
-
-**Contact:** [GitHub](https://github.com/JorgeFumagalli) · [LinkedIn](https://www.linkedin.com/in/jorge-fumagalli/)
+[GitHub profile](https://github.com/JorgeFumagalli) · [LinkedIn](https://www.linkedin.com/in/jorge-fumagalli/)
