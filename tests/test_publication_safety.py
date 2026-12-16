@@ -27,7 +27,8 @@ def test_no_private_transaction_files_are_tracked():
         part.startswith("df1") or part.startswith("test_predictions")
         or part in {"processed_data", "models"}
         or path.startswith(("artifacts/processed/", "data/raw/", "data/processed/"))
-        for path in names if not path.endswith("/.gitkeep")\n        for part in [path.rsplit("/", 1)[-1]]
+        for path in names if not path.endswith("/.gitkeep")
+        for part in [path.rsplit("/", 1)[-1]]
     )
     assert not any(Path(name).suffix.lower() in SENSITIVE_EXTENSIONS for name in names)
     assert {name for name in names if name.endswith(".csv")} <= ALLOWED_CSV
