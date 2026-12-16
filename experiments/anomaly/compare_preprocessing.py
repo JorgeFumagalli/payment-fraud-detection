@@ -39,7 +39,7 @@ def run(historical, candidate, atol, rtol):
             if not a_path.is_file() or not b_path.is_file():
                 checks.append((filename, "MISSING_FILE", None, None, None))
                 continue
-            a, b = pd.read_csv(a_path), pd.read_csv(b_path)
+            # Read labels and metadata as text to preserve raw identifier forms\n            # (e.g. "000123" != "123") before any typed date conversion.\n            if filename.startswith("X_"):\n                a, b = pd.read_csv(a_path), pd.read_csv(b_path)\n            else:\n                a = pd.read_csv(a_path, dtype="string", keep_default_na=False)\n                b = pd.read_csv(b_path, dtype="string", keep_default_na=False)
             if a.shape != b.shape or list(a.columns) != list(b.columns):
                 checks.append((filename, "SHAPE_OR_COLUMNS_DIFFER", None, None, None))
                 continue
