@@ -1,67 +1,54 @@
-## Status update — independent private rerun, 16 December 2026
+# Release gates — chargeback/transaction anomaly research
 
-A newly provided private CSV was available for local reproduction. The local report and aggregate-only result package confirm the expected **3,199 observations**, chronological split **1,908 / 533 / 758**, **391** recorded chargebacks, and identical row identities, timestamps and labels between the 29- and 18-feature reconstructions. All **18 shared numeric features** matched between these independent local reconstructions. This is **NOT** equivalence to the unavailable original Unsup03.py.
+**Pre-publication status — 16 December 2026.** Draft PR #2; main remains untouched. This checklist supersedes the earlier, now outdated "BLOCKED" data-access entries.
 
-All seven models were rerun locally. Supervised Logistic Regression and Random Forest reproduced prior scores; MLP was close when the PyTorch seed was fixed. XGBoost retained an unresolved difference from the historical run. On reconstructed 18-feature inputs, Isolation Forest, U-AE and One-Class AE produced **new** results, with One-Class AE still selected by **validation AP**. The local aggregate evidence is held outside version control pending source disclosure/usage rights review.
+## Evidence already obtained
 
-Evidence remains private: no raw transaction data, payment-card tokens, original transaction identifiers, row-level test predictions or fitted models are part of this repository update. The source CSV hash and private report must be checked locally. The research training direct-package version manifest is now at [requirements-research-train.txt](../requirements-research-train.txt), and is **not** a full transitive hash lockfile.
+- The **3,199-row original-format private CSV** was recovered and its local SHA-256 matched the independent aggregate reproduction report. It was **not committed**, and redistribution rights have not been established.
+- Chronological splits were rerun locally and matched: **1,908 train / 533 validation / 758 test**, respectively **166 / 87 / 138** chargebacks.
+- Independent local 18- and 29-feature reconstructions matched **all 3,199 transaction IDs, dates and labels in order**, and all **18 shared numeric features** matched exactly. These are **cross-track** checks, **not** proof of equivalence with the unavailable historical `Unsup03.py`.
+- All **seven models** were rerun locally, and an **aggregate-only report and evidence package** were produced. Historical and new-run values remain distinguished; the historical XGBoost discrepancy was reproduced and not silently replaced.
+- Synthetic CI checks cover chronology, same-timestamp exclusion, 1h/24h counts, label invariance, 18/29 cross-track contracts, privacy-safe matrix comparison and validation-only model selection.
+- `requirements-research-train.txt` records **observed direct dependencies** for the local CPU run. It is not a complete cross-platform, hash-locked environment or proof that running the GitHub scripts produces identical model outputs.
+- The repository's `src/` code is **legacy**, not the approved 18/29-feature model implementation. Its statistical outputs must not be cited as audited benchmark results.
 
-**Revised gates:** G1 source access **COMPLETED LOCALLY** but redistribution authorization **OPEN**; G2 population parity **COMPLETED LOCALLY**; G3 seven-model execution **COMPLETED LOCALLY** with aggregate-only records, but repo entrypoint end-to-end reenactment **PENDING**; G4 original Unsup03 equivalence **UNVERIFIED/OPTIONAL**; G5 XGBoost historical mismatch **DOCUMENTED/OPEN**; G6 legacy isolation **PARTIAL**; G7 source license **OPEN**; G8 publication audit and final CI **PENDING**.
+## Exact remaining publication gates
 
-A prior public readout of this project's tests (21 tests passing) establishes synthetic integrity only. It is not an independent review of the private source or right to release it.
-
----
-
-# Publication gates — chargeback research PR #2
-
-**Status:** draft / do not merge to main. **Last review:** 16 December 2026.
-
-## Verified by code or available reports
-
-- The historical supervised pipeline contains **29 feature columns**. Training was previously rerun on 3,199 source records; selected Logistic Regression and Random Forest scores were reproduced in the documented environment. XGBoost remains version/search-sensitive. See [audit](PUBLICATION_REVIEW_2026-12.md).
-- The anomaly track historically used **18 features**; its 758 row-level historical test predictions and validation-based selection were reconciled in a prior audit. Those private source files are **not in GitHub**, and the complete historical anomaly training has not been rerun.
-- A **self-contained reconstructed 18-feature implementation** now resides in `experiments/anomaly/03_feature_engineering.py`. It implements timestamp-strict historical counts independently of the supervised script. Synthetic tests exercise timestamp ties, window boundaries, future events, missing IDs, label independence, split-only scaling, file export and parity against the supervised history function.
-- The anomaly modeling script `04_anomaly_detection.py` validates the 18-feature dimensionality and does not print row-level test predictions. Any generated predictions stay in local ignored paths.
-- Private-only check `experiments/anomaly/audit_cross_track_alignment.py` compares **all three partitions** between the independently generated 29- and 18-feature matrices by transaction IDs, order, dates and labels. The comparison is not itself a rerun of training.
-- Historical original-vs-reconstructed comparison remains available in `experiments/anomaly/compare_preprocessing.py`, including literal leading-zero identifier preservation.
-- The root README and [methodology](METHODOLOGY_AND_LIMITATIONS.md) distinguish the projects' evidence levels. The legacy `src/` code is clearly marked unvalidated.
-
-## Concrete tests and their evidence boundaries
-
-`python -m pytest -q tests/test_research_integrity.py tests/test_anomaly_preprocessing.py tests/test_anomaly_comparator.py tests/test_cross_track_alignment.py`
-
-The *research-integrity* GitHub Actions workflow runs these tests without private data. Successful CI confirms the tested synthetic behavior, **not** historical score replication, provenance or operational deployment. The legacy CI is nonblocking on some checks and must not be used as scientific certification.
-
-## Pending gates before a scientific release
-
-| Gate | Status | Exact acceptance criterion |
+| Gate | Current status | Required final evidence |
 |---|---|---|
-| G1 — Data access and authorization | **BLOCKED** | An authorized, locally readable copy of the historical source; do not upload it to GitHub, public CI, issues or this PR. |
-| G2 — 18/29 population parity | **BLOCKED** | Execute both preprocessors on the same source, then run `audit_cross_track_alignment.py` and obtain 1908/533/758 exact identity/date/label matches. |
-| G3 — 18-feature model reexecution | **BLOCKED** | Locally train IF, U-AE and OC-AE using the candidate matrices; preserve validation-selected model/threshold and report **new-run** aggregate metrics separately. |
-| G4 — Original Unsup03 equivalence | **OPTIONAL / UNVERIFIED** | If original input matrices become accessible, run `compare_preprocessing.py` and document equality/mismatches. Without them, never claim old model scores were exactly reproduced. |
-| G5 — XGBoost discrepancy | **OPEN** | Document environment and search settings, retain historical AP 0.6868 and rerun AP 0.6748 without concealing discrepancies. Exact historical repetition is desirable, not grounds for replacing audited metrics. |
-| G6 — Legacy pipeline isolation | **PARTIAL** | `src/` has an explicit warning; consider a future nonbreaking archive after review of setup and imports. Never present this pipeline as the audited entry point. |
-| G7 — Data provenance and licensing | **OPEN** | Review dataset origin, license and redistribution permissions; prevent raw transactions/individual predictions from becoming public. |
-| G8 — Final CI and documentation | **OPEN UNTIL FINAL COMMIT** | All research-integrity tests pass for final HEAD; README links resolve and claims match results. |
+| 1. Authorized source access | **Local data access done; permissions open** | Establish origin and license/terms for publication of even aggregate experimental results. No source redistribution is assumed. |
+| 2. Dataset and cross-track alignment | **Done for private local reconstruction** | Keep source hash and split reconciliation in private records; no row-level data in GitHub. |
+| 3. Seven-model empirical rerun | **Done locally; repo-script parity unverified** | Preserve aggregate-only output with reproducible command, configuration, and exact script commit; ideally rerun the repository entrypoints in a clean environment. |
+| 4. Original Unsup03 numerical equality | **Not demonstrated; optional for independent reproduction** | If original source/matrices become accessible, compare; otherwise explicitly distinguish reconstructed experiment from historical benchmark. |
+| 5. XGBoost variation | **Observed and documented** | Explain selected search parameters, environment variation and AP historical vs rerun; do not claim bytewise reproducibility or retroactively select on test. |
+| 6. Legacy repository cleanup | **Partially resolved** | Keep old `src/` and legacy packaging conspicuously separate, or archive safely after verifying references. |
+| 7. Publication privacy and license | **Unverified / approval required** | Confirm dataset origin and permissions; no raw payment data, card identifiers, row-level scores or model dumps in public commits. The code's MIT license does **not** automatically license third-party input data. |
+| 8. Scientific narrative and links | **In review** | Distinguish `has_cbk` from proven fraud, historical vs independently reexecuted metrics, and absence of measured ROI/production deployment. Verify links. |
+| 9. End-to-end CI on final head | **Pending** | Confirm blocking research-integrity checks green after the last commit; legacy CI has nonblocking steps. |
+| 10. Final public release | **Not authorized** | Obtain explicit permission to move draft PR #2 into main and approve final GitHub/LinkedIn wording. |
 
-## Local private procedure when authorized source becomes available
+## Privacy and scientific controls
 
-From the repository root, in a compatible Python environment:
+Use Average Precision **on validation** to select models and maximize F2 **on validation** to choose thresholds. Test outcomes are descriptive only. Isolation Forest and the unsupervised AE train without labels; the One-Class AE uses known-normal training labels, so this is **label-informed one-class training**, not fully unsupervised end to end.
+
+The 18-feature candidate is a self-contained reconstruction with strictly earlier event counts, not the original `Unsup03.py`. Models were rerun locally using the reconstructed inputs, not independently proven bitwise equivalent to the original scripts. Original code/data provenance and label maturity at hypothetical scoring time remain limitations.
+
+The publicly staged direct-version file uses Python 3.13.5 and fixed package versions, but full portability requires a clean-install test and additional transitive-environment locking. The old `requirements.txt` and `setup.py` are **legacy** and are not a training lockfile for these experiments.
+
+## Private execution sequence (when authorized)
 
 ```bash
+# execute ONLY in a local/private checkout with an authorized df1.csv
 python experiments/supervised/02_feature_engineering.py
 python experiments/anomaly/03_feature_engineering.py --input /secure/df1.csv
 python experiments/anomaly/audit_cross_track_alignment.py
+python experiments/supervised/03_supervised_learning.py
 python experiments/anomaly/04_anomaly_detection.py
+python -m pytest -q tests/test_research_integrity.py tests/test_anomaly_preprocessing.py tests/test_anomaly_comparator.py tests/test_cross_track_alignment.py
 ```
 
-**Note:** the supervised 02 script currently expects `df1.csv` relative to repository root. An authorized local copy or local-only path adaptation is needed; do not commit it. Before starting full training, freeze the local training environment. The anomaly model script writes private outputs under `models/` and `results/`. Do not publish individual test rows, card numbers or identifiers.
+This sequence is a **runbook**, not a guarantee that the latest repo code has been executed end-to-end under a clean pinned environment. Do not put private CSVs or model artifacts into the PR, issues, Actions artifacts or public branches.
 
-Use *historical audited*, *synthetic validation*, *new independently reproduced* and *not verified* as separate evidence categories. Do not relabel old numbers as the output of new code.
+## Decision at publication gate
 
-## Next explicit user decision
-
-If the historical transaction source cannot be safely accessed, **decide whether to publish a methodology/code-only portfolio case study with historical metrics clearly marked as non-reproduced**, or keep PR #2 unmerged until authorized source access permits the independent empirical rerun.
-
-A new public/synthetic dataset is a separate experiment. Results obtained from it must never be portrayed as reproduction of the 2019 historical figures.
+The code and methodology can be published with full disclosure of limits when a final review approves it. Publication of the **new private-data aggregate benchmark** requires a provenance/usage decision; sharing row-level data remains prohibited without independently verified rights. Until the explicit decision, keep aggregate-only private evidence out of public GitHub.
