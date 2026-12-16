@@ -24,7 +24,7 @@ if requirements_file.exists():
 
 setup(
     name="payment-fraud-detection",
-    version="1.0.0"  # Historical package version, not an audited research release,
+    version="1.0.0",  # Historical package version; not an audited research release
     author="Jorge Fumagalli",
     author_email="jfumagalli.work@gmail.com",
     description="Historical payment chargeback research pipeline (legacy, not validated for production)",
