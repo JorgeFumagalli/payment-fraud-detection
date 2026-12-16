@@ -13,7 +13,7 @@ The historical chronological partitions are **1,908 training / 533 validation / 
 | Track | Number of predictors | How it was verified | What is pending |
 |---|---:|---|---|
 | Supervised | 29 | Recovered original scripts and training rerun. LR and RF reproduced; MLP close; XGBoost environment-sensitive. | Pin full environment, investigate XGBoost run variation. |
-| Anomaly + one-class | 18 | Historical test prediction scores/labels reconciled; original Unsup03.py reviewed in a prior static audit. | Recover original source and matrices **or** rerun the independently reconstructed 18-feature candidate and record new metrics. |
+| Anomaly + one-class | 18 | Historical test prediction scores/labels reconciled; original Unsup03.py reviewed in a prior static audit. | Independently reconstructed and trained locally in December 2026; exact historical Unsup03 numerical equivalence and clean cross-platform rerun remain unverified. |
 
 For an explicit, auditable alternative to the unavailable original, `experiments/anomaly/03_feature_engineering.py` now independently reconstructs the 18-feature schema using strictly earlier timestamps. It is **not** a recovered copy of `Unsup03.py`, and **no numerical equivalence to the 2019 historical feature matrices or scores has been established**. This distinction must remain in the README even if synthetic tests pass.
 
@@ -37,13 +37,11 @@ The older 25-feature `src/` implementation is retained solely for historical ref
 
 The repo does **not** demonstrate realized savings of R$ 4.95 million, 72.5% loss reduction, 1,723% ROI, production inference under 100 milliseconds, or a working deployed fraud-control system. Legacy documents that still mention these numbers are prominently marked historical and unverified.
 
-## Reproducibility and publication gates
+## Reproducibility and release status
 
-1. Choose an authorized way of accessing private historical input, without publishing identifiers or payment information.
-2. Run the reconstructed 18-feature preprocessing locally on the same inputs and verify split counts, class counts, schema and test identity.
-3. If original Unsup03 artifacts become available, use `experiments/anomaly/compare_preprocessing.py` to validate matrix equality. If unavailable, **do not claim historical equivalence**.
-4. Rerun Isolation Forest, U-AE and OC-AE; publish the newly obtained aggregate metrics under **new-run** provenance, explicitly distinct from historical metrics.
-5. Review the XGBoost discrepancy and preserve environment/hyperparameter search logs.
-6. Ensure the latest research-integrity CI passes; audit legacy links and guidance; obtain disclosure permission before publication.
+- On 16 December 2026 all seven models were reexecuted locally on the private case dataset. The two pipelines' population, split identities and 18 shared numeric predictors were checked; aggregate metrics are separately labeled historical and new-run in the root README.
+- The original Unsup03 matrices were not available. Consequently the reconstructed anomaly results should **not** be described as exact reproductions of historical model scores.
+- The private transaction-level inputs, fitted weights and row-level predictions are not distributed. Publishing aggregated retrospective evidence does not authorize redistribution of the private dataset.
+- Synthetic tests are blocking on GitHub Actions; a clean hash-locked environment, provenance of historical Unsup03 output, temporal label availability and XGBoost run-to-run differences remain open research limitations.
 
-See [execution guide](ENVIRONMENT_AND_RUNBOOK.md), [December audit](PUBLICATION_REVIEW_2026-12.md), and [the draft PR](https://github.com/JorgeFumagalli/payment-fraud-detection/pull/2).
+See [execution guide](ENVIRONMENT_AND_RUNBOOK.md), [December audit](PUBLICATION_REVIEW_2026-12.md), and [the research PR](https://github.com/JorgeFumagalli/payment-fraud-detection/pull/2).
