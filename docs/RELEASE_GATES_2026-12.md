@@ -1,6 +1,6 @@
 # Release gates — chargeback/transaction anomaly research
 
-**Pre-publication status — 16 December 2026.** Draft PR #2; main remains untouched. This checklist supersedes the earlier, now outdated "BLOCKED" data-access entries.
+**Research portfolio release review — 16 December 2026.** Private case data are not redistributed. This document records the evidence and future methodological limitations of the release.
 
 ## Evidence already obtained
 
@@ -16,16 +16,16 @@
 
 | Gate | Current status | Required final evidence |
 |---|---|---|
-| 1. Authorized source access | **Local data access done; permissions open** | Establish origin and license/terms for publication of even aggregate experimental results. No source redistribution is assumed. |
+| 1. Authorized source access | **Local data access done; private source not released** | The user stated that the private case can be used for this portfolio release. No third-party raw-data redistribution rights are asserted. |
 | 2. Dataset and cross-track alignment | **Done for private local reconstruction** | Keep source hash and split reconciliation in private records; no row-level data in GitHub. |
 | 3. Seven-model empirical rerun | **Done locally; repo-script parity unverified** | Preserve aggregate-only output with reproducible command, configuration, and exact script commit; ideally rerun the repository entrypoints in a clean environment. |
 | 4. Original Unsup03 numerical equality | **Not demonstrated; optional for independent reproduction** | If original source/matrices become accessible, compare; otherwise explicitly distinguish reconstructed experiment from historical benchmark. |
 | 5. XGBoost variation | **Observed and documented** | Explain selected search parameters, environment variation and AP historical vs rerun; do not claim bytewise reproducibility or retroactively select on test. |
 | 6. Legacy repository cleanup | **Partially resolved** | Keep old `src/` and legacy packaging conspicuously separate, or archive safely after verifying references. |
-| 7. Publication privacy and license | **Unverified / approval required** | Confirm dataset origin and permissions; no raw payment data, card identifiers, row-level scores or model dumps in public commits. The code's MIT license does **not** automatically license third-party input data. |
+| 7. Publication privacy and license | **Aggregates approved by user; raw input excluded** | User approved the company-neutral code and aggregate-results publication; the dataset's original redistribution license is not independently verified. Never release raw payment records, card tokens, row-level scores or model dumps. |
 | 8. Scientific narrative and links | **In review** | Distinguish `has_cbk` from proven fraud, historical vs independently reexecuted metrics, and absence of measured ROI/production deployment. Verify links. |
-| 9. End-to-end CI on final head | **Pending** | Confirm blocking research-integrity checks green after the last commit; legacy CI has nonblocking steps. |
-| 10. Final public release | **Not authorized** | Obtain explicit permission to move draft PR #2 into main and approve final GitHub/LinkedIn wording. |
+| 9. End-to-end CI on final head | **Recheck after final changes** | Confirm blocking research-integrity checks green on final head; legacy CI includes nonblocking steps. |
+| 10. Final public release | **User requested progression to project publication** | Merge only with green final scientific CI and safe tracked-file audit. No separate LinkedIn publication is included. |
 
 ## Privacy and scientific controls
 
@@ -51,4 +51,4 @@ This sequence is a **runbook**, not a guarantee that the latest repo code has be
 
 ## Decision at publication gate
 
-The code and methodology can be published with full disclosure of limits when a final review approves it. Publication of the **new private-data aggregate benchmark** requires a provenance/usage decision; sharing row-level data remains prohibited without independently verified rights. Until the explicit decision, keep aggregate-only private evidence out of public GitHub.
+The user requested progressing with the publication of this company-neutral research project. Release may include code, methodology and **aggregate evaluation metrics**, retaining historical/new-run provenance and all limitations. The private case source, individual predictions, card identifiers and fitted models remain excluded. The project's MIT code license does not imply a right to redistribute the underlying input data.
