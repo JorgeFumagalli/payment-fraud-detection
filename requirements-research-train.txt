@@ -1,0 +1,16 @@
+# Audited local training environment observed on 2026-12-16.
+# Python: 3.13.5 (CPU Linux runtime). Pin exact direct dependencies here.
+# This is a version manifest, NOT a cross-platform hash-locked environment.
+# PyTorch +cpu wheels can require the official PyTorch CPU package index.
+#
+# Use ONLY for the audited 18/29-feature research code, not legacy src/.
+# Never confuse this with requirements-research-ci.txt (synthetic tests only).
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+xgboost==3.1.3
+torch==2.10.0
+shap==0.50.0
+matplotlib==3.10.8
+joblib==1.5.3
