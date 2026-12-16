@@ -135,3 +135,21 @@ def test_18_candidate_matches_29_causal_shared_features_on_synthetic_input():
                 np.log1p(reference[reference_col].to_numpy()),
                 rtol=0, atol=0,
             )
+
+
+def test_18_candidate_exports_model_script_contract(tmp_path):
+    import json
+    module = load_module()
+    parts, scaler = module.prepare(sample())
+    out = tmp_path / "processed_data"
+    summary = module.export(parts, scaler, out)
+    assert summary.transactions.tolist() == [3, 1, 1]
+    assert json.loads((out / "feature_columns.json").read_text()) == module.FEATURE_COLUMNS
+    for partition, expected_size in (("train", 3), ("validation", 1), ("test", 1)):
+        X = pd.read_csv(out / f"X_{partition}.csv")
+        y = pd.read_csv(out / f"y_{partition}.csv")
+        meta = pd.read_csv(out / f"meta_{partition}.csv")
+        assert X.shape == (expected_size, 18)
+        assert y.columns.tolist() == ["has_cbk"]
+        assert {"transaction_id", "transaction_date"}.issubset(meta.columns)
+        assert len(y) == len(meta) == expected_size
