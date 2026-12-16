@@ -1,3 +1,17 @@
+## Status update — independent private rerun, 16 December 2026
+
+A newly provided private CSV was available for local reproduction. The local report and aggregate-only result package confirm the expected **3,199 observations**, chronological split **1,908 / 533 / 758**, **391** recorded chargebacks, and identical row identities, timestamps and labels between the 29- and 18-feature reconstructions. All **18 shared numeric features** matched between these independent local reconstructions. This is **NOT** equivalence to the unavailable original Unsup03.py.
+
+All seven models were rerun locally. Supervised Logistic Regression and Random Forest reproduced prior scores; MLP was close when the PyTorch seed was fixed. XGBoost retained an unresolved difference from the historical run. On reconstructed 18-feature inputs, Isolation Forest, U-AE and One-Class AE produced **new** results, with One-Class AE still selected by **validation AP**. The local aggregate evidence is held outside version control pending source disclosure/usage rights review.
+
+Evidence remains private: no raw transaction data, payment-card tokens, original transaction identifiers, row-level test predictions or fitted models are part of this repository update. The source CSV hash and private report must be checked locally. The research training direct-package version manifest is now at [requirements-research-train.txt](../requirements-research-train.txt), and is **not** a full transitive hash lockfile.
+
+**Revised gates:** G1 source access **COMPLETED LOCALLY** but redistribution authorization **OPEN**; G2 population parity **COMPLETED LOCALLY**; G3 seven-model execution **COMPLETED LOCALLY** with aggregate-only records, but repo entrypoint end-to-end reenactment **PENDING**; G4 original Unsup03 equivalence **UNVERIFIED/OPTIONAL**; G5 XGBoost historical mismatch **DOCUMENTED/OPEN**; G6 legacy isolation **PARTIAL**; G7 source license **OPEN**; G8 publication audit and final CI **PENDING**.
+
+A prior public readout of this project's tests (21 tests passing) establishes synthetic integrity only. It is not an independent review of the private source or right to release it.
+
+---
+
 # Publication gates — chargeback research PR #2
 
 **Status:** draft / do not merge to main. **Last review:** 16 December 2026.
