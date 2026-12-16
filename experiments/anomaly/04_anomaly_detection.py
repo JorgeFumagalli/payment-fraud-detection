@@ -181,6 +181,8 @@ y_test_np = y_test.to_numpy(
 
 
 N_FEATURES = X_train_np.shape[1]
+if N_FEATURES != 18:
+    raise ValueError(f"Expected 18 anomaly features; found {N_FEATURES}.")
 
 print(
     f"Número de features: {N_FEATURES}"
@@ -1447,9 +1449,7 @@ for model_name, scores in (
     ).astype(int)
 
 
-print(
-    test_predictions.head()
-)
+print(f"Test prediction records generated locally: {len(test_predictions)} (individual rows redacted).")
 
 
 #%% 22. Salvamento dos modelos
