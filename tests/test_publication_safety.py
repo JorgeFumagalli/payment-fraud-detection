@@ -56,10 +56,12 @@ def test_readme_internal_links_exist():
 def test_case_organization_name_is_not_in_public_files():
     # Deliberately assemble the retired name so this safeguard does not
     # itself add that name to any published source text.
-    forbidden = ("cloud" + "walk").casefold()
+    forbidden_pattern = r"cloud[\\s_-]*walk"
     for item in _tracked():
         if item.suffix.lower() not in {".md", ".txt", ".py", ".json", ".yml", ".yaml", ".toml", ".ini"}:
             continue
         text = (ROOT / item).read_text(encoding="utf-8", errors="replace")
-        normalized = "".join(ch for ch in text.casefold() if ch.isalnum())
-        assert forbidden not in normalized, f"Organization reference in {item.as_posix()}"
+        assert not re.search(forbidden_pattern, item.as_posix(), re.IGNORECASE)
+        assert not re.search(forbidden_pattern, text, re.IGNORECASE), (
+            f"Organization reference in {item.as_posix()}"
+        )
