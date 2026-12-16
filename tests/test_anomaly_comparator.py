@@ -65,3 +65,18 @@ def test_comparison_rejects_missing_original_and_same_folder(tmp_path):
     import pytest
     with pytest.raises(ValueError, match="MUST differ"):
         load().run(original, original, 1e-6, 1e-6)
+
+
+def test_comparison_rejects_identifier_leading_zero_mismatch(tmp_path):
+    original, candidate = tmp_path / "original", tmp_path / "candidate"
+    stage(original)
+    stage(candidate)
+    orig = original / "meta_test.csv"
+    cand = candidate / "meta_test.csv"
+    a = pd.read_csv(orig, dtype={"transaction_id": "string"})
+    b = pd.read_csv(cand, dtype={"transaction_id": "string"})
+    a.loc[0, "transaction_id"] = "000100"
+    b.loc[0, "transaction_id"] = "100"
+    a.to_csv(orig, index=False)
+    b.to_csv(cand, index=False)
+    assert load().run(original, candidate, 1e-6, 1e-6) == 1
